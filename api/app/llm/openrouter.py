@@ -40,12 +40,15 @@ VERIFIED_FREE_MODELS: tuple[str, ...] = (
 #: credit-exhaustion loop. Includes models that answer simpler schemas (and may fail the
 #: story schema); they are attempts of last resort, not recommendations.
 FREE_OPENROUTER_MODELS = [
+    "openrouter/free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "nvidia/nemotron-3.5-super-vl:free",
-    "nvidia/nemotron-3.5-lightning:free",
-    "cohere/north-mini-code:free",
-    "recursive/flint-v1.0:free",
     "dots-studio/dots-3-note-preview:free",
+    "recursive/flint-v1.0:free",
+    "liquid/lfm-3-1.7b:free",
+    "baidu/ernie-5.5-flash-preview:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "google/gemma-4-31b-it:free",
 ]
 
 #: How long a discovered catalogue is trusted. Free model lists change slowly; an hour
