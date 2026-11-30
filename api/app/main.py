@@ -12,7 +12,7 @@ from app.config import settings
 from app.database import is_available as mongo_available
 from app.dependencies import RuntimeDep, require_mongo
 from app.models.scene import SceneCreate, SceneOut
-from app.routes import assets, games, images, scenes, static_assets, writing
+from app.routes import assets, editor, games, images, scenes, static_assets, writing
 from app.runtime import Runtime, build_runtime
 from app.services.scene_service import create_scene
 
@@ -84,11 +84,14 @@ app.add_middleware(
     allow_credentials=not _wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Browser-based MCP clients need to read the session id the server assigns.
+    expose_headers=["Mcp-Session-Id"],
 )
 
 app.include_router(games.router, prefix=settings.API_PREFIX)
 app.include_router(assets.router, prefix=settings.API_PREFIX)
 app.include_router(writing.router, prefix=settings.API_PREFIX)
+app.include_router(editor.router, prefix=settings.API_PREFIX)
 # Legacy authored-scene CRUD: predates the story engine, still MongoDB-only.
 app.include_router(scenes.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_mongo)])
 app.include_router(images.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_mongo)])

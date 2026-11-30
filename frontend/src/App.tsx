@@ -33,11 +33,12 @@ import { WritingWorkspaceProvider } from "./writing/workspace";
 
 const CoursesPage = lazy(() => import("./components/CoursesPage"));
 const WritingStudio = lazy(() => import("./components/WritingStudio"));
+const EditorApp = lazy(() => import("./editor/EditorApp"));
 
 function currentPage() {
   const hash = window.location.hash.replace(/^#\/?/, '').split("?")[0];
   if (["privacy", "terms"].includes(hash)) return hash;
-  if (["play", "courses", "studio"].includes(hash)) return hash;
+  if (["play", "courses", "studio", "editor", "game"].includes(hash)) return hash;
   const path = window.location.pathname.replace(/^\//, '').split("?")[0];
   if (["privacy", "terms"].includes(path)) return path;
   return "home";
@@ -73,6 +74,13 @@ export default function App() {
     return <LegalPage initialTab={page} onHome={() => { window.location.hash = "/"; }} />;
   }
   if (page === "home") return <LandingPage onPlay={() => { window.location.hash = "/play"; }} />;
+  if (page === "editor" || page === "game") {
+    return (
+      <Suspense fallback={<div className="writing-app writing-loading" role="status">Opening the game editor…</div>}>
+        <EditorApp page={page} />
+      </Suspense>
+    );
+  }
   return (
     <Suspense fallback={<div className="writing-app writing-loading" role="status">Opening the writing room…</div>}>
       <WritingWorkspaceProvider key={workspaceKey}>

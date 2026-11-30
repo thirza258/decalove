@@ -240,6 +240,12 @@ class Settings(BaseSettings):
     #: Games examined per sweep, so one pass cannot stall the event loop.
     SESSION_GC_BATCH_LIMIT: int = 200
 
+    # -- Game Editor -----------------------------------------------------------------
+    #: Serve each editor project's MCP endpoint (/api/v1/editor/projects/{id}/mcp). The
+    #: project id in the URL is the capability, as the editor link is; what an agent may
+    #: change is the author's per-project choice (read / suggest / edit / full).
+    EDITOR_MCP_ENABLED: bool = True
+
     # -- Safety ----------------------------------------------------------------------
     CONTENT_RATING: str = "teen"
 

@@ -76,6 +76,7 @@ from app.services.generation import GenerationService
 from app.services.maintenance import MaintenanceService
 from app.services.tracing import TraceRecorder
 from app.services.writing_service import WritingService
+from app.editor.kit import EditorKit, build_editor
 from app.services.writing_storage import WritingStorage
 from app.repositories.writing_repo import InMemoryWritingRepository, MongoWritingRepository
 from app.storage import init_minio
@@ -111,6 +112,7 @@ class Runtime:
     writing_storage: WritingStorage
     storage_backend: str
     asset_backend: str
+    editor: EditorKit
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -146,6 +148,7 @@ class Runtime:
             "speculative_branches": self.settings.SPECULATIVE_PREFETCH_MAX_BRANCHES,
             "ending_after_steps": self.settings.ENDING_MIN_STEPS,
             "session_gc": self.maintenance.describe(),
+            "editor": self.editor.describe(mcp_enabled=self.settings.EDITOR_MCP_ENABLED),
         }
 
     async def close(self) -> None:
@@ -586,6 +589,14 @@ async def build_runtime(settings: Settings) -> Runtime:
         traces=trace_repo,
     )
 
+    writing = WritingService(
+        ([chat] if chat else []) + fallback_chats,
+        attempt_timeout_s=settings.WEB_AI_ATTEMPT_TIMEOUT_S,
+        total_timeout_s=settings.GENERATION_TIMEOUT_S,
+        max_tokens=settings.MAX_OUTPUT_TOKENS,
+    )
+    editor = await build_editor(storage_backend=storage_backend, store=store, writing=writing,
+                                db=get_db() if storage_backend == "mongo" else None)
     runtime = Runtime(
         settings=settings,
         model_chain=model_chain if settings.has_llm else [],
@@ -609,18 +620,14 @@ async def build_runtime(settings: Settings) -> Runtime:
         game_service=game_service,
         asset_service=asset_service,
         maintenance=maintenance,
-        writing=WritingService(
-            ([chat] if chat else []) + fallback_chats,
-            attempt_timeout_s=settings.WEB_AI_ATTEMPT_TIMEOUT_S,
-            total_timeout_s=settings.GENERATION_TIMEOUT_S,
-            max_tokens=settings.MAX_OUTPUT_TOKENS,
-        ),
+        writing=writing,
         writing_storage=WritingStorage(
             MongoWritingRepository(get_db()) if storage_backend == "mongo" else InMemoryWritingRepository(),
             store, backend=storage_backend,
         ),
         storage_backend=storage_backend,
         asset_backend=asset_backend,
+        editor=editor,
     )
     log.info("Decalove runtime ready: %s", runtime.describe())
     return runtime

@@ -1,0 +1,312 @@
+{
+  "format": "decalove-project",
+  "version": 1,
+  "kind": "visual-novel",
+  "meta": {
+    "title": "Sample",
+    "author": "DecaLove",
+    "description": "Every kind of event.",
+    "version": "1.0.0",
+    "coverAssetId": "a_00000000000000000000",
+    "template": "blank",
+    "createdAt": "2026-11-30T00:00:00+00:00",
+    "updatedAt": "2026-11-30T00:00:00+00:00"
+  },
+  "settings": {
+    "startSceneId": "gate",
+    "textSpeed": 45,
+    "sourceOfTruth": "manual",
+    "agentPermission": "suggest",
+    "contextSource": "local"
+  },
+  "characters": [
+    {
+      "id": "alice",
+      "name": "Alice",
+      "displayName": "Alice",
+      "color": "#c2547a",
+      "description": "A friend.",
+      "personality": "Warm.",
+      "voiceStyle": "Quick.",
+      "defaultExpression": "neutral",
+      "expressions": [
+        {
+          "name": "neutral",
+          "assetId": "a_00000000000000000000"
+        },
+        {
+          "name": "happy",
+          "assetId": null
+        }
+      ],
+      "defaultX": 0.5,
+      "notes": "",
+      "source": {
+        "sourceId": "docs",
+        "path": "characters/alice.md",
+        "section": ""
+      }
+    }
+  ],
+  "variables": [
+    {
+      "id": "affection",
+      "name": "affection",
+      "type": "integer",
+      "initial": 0,
+      "options": [],
+      "description": ""
+    },
+    {
+      "id": "route",
+      "name": "route",
+      "type": "enum",
+      "initial": "none",
+      "options": [
+        "none",
+        "alice"
+      ],
+      "description": ""
+    }
+  ],
+  "assets": [
+    {
+      "id": "a_00000000000000000000",
+      "name": "classroom.png",
+      "category": "background",
+      "contentType": "image/png",
+      "size": 10,
+      "tags": [
+        "school"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a_11111111111111111111",
+      "name": "theme.ogg",
+      "category": "music",
+      "contentType": "audio/ogg",
+      "size": 10,
+      "tags": [],
+      "notes": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "gate",
+      "name": "School Gate",
+      "chapter": "Chapter 1",
+      "next": "end",
+      "events": [
+        {
+          "id": "e1",
+          "note": "",
+          "type": "background",
+          "assetId": "a_00000000000000000000",
+          "assetHint": "",
+          "transition": "fade",
+          "duration": 0.5,
+          "tint": null,
+          "blur": 0
+        },
+        {
+          "id": "e2",
+          "note": "",
+          "type": "show",
+          "characterId": "alice",
+          "expression": "happy",
+          "x": 0.28,
+          "flip": false,
+          "scale": 1.0,
+          "layer": 0,
+          "transition": "dissolve"
+        },
+        {
+          "id": "e3",
+          "note": "",
+          "type": "dialogue",
+          "speakerId": "alice",
+          "text": "Hello!",
+          "expression": "happy",
+          "voiceAssetId": null,
+          "textSpeed": null,
+          "autoAdvance": false
+        },
+        {
+          "id": "e4",
+          "note": "",
+          "type": "choice",
+          "prompt": "What now?",
+          "options": [
+            {
+              "id": "o1",
+              "text": "Walk",
+              "target": "end",
+              "conditions": [
+                {
+                  "variableId": "affection",
+                  "op": ">=",
+                  "value": 0
+                }
+              ],
+              "effects": [
+                {
+                  "variableId": "affection",
+                  "op": "add",
+                  "value": 1
+                }
+              ],
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "e5",
+          "note": "",
+          "type": "condition",
+          "conditions": [
+            {
+              "variableId": "affection",
+              "op": ">",
+              "value": 2
+            }
+          ],
+          "thenTarget": "end",
+          "elseTarget": null
+        },
+        {
+          "id": "e6",
+          "note": "",
+          "type": "set",
+          "variableId": "route",
+          "op": "set",
+          "value": "alice"
+        },
+        {
+          "id": "e7",
+          "note": "",
+          "type": "music",
+          "action": "play",
+          "assetId": "a_11111111111111111111",
+          "assetHint": "",
+          "loop": true,
+          "volume": 0.8,
+          "fade": 1.0
+        },
+        {
+          "id": "e8",
+          "note": "",
+          "type": "sound",
+          "assetId": null,
+          "assetHint": "bell",
+          "volume": 1.0
+        },
+        {
+          "id": "e9",
+          "note": "",
+          "type": "wait",
+          "seconds": 1.0
+        },
+        {
+          "id": "e10",
+          "note": "",
+          "type": "call",
+          "target": "end"
+        },
+        {
+          "id": "e11",
+          "note": "",
+          "type": "hide",
+          "characterId": "alice",
+          "transition": "dissolve"
+        },
+        {
+          "id": "e12",
+          "note": "",
+          "type": "jump",
+          "target": "end"
+        }
+      ],
+      "notes": "Foreshadow.",
+      "tags": [
+        "intro"
+      ],
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "source": null
+    },
+    {
+      "id": "end",
+      "name": "Ending",
+      "chapter": "Chapter 1",
+      "next": null,
+      "events": [
+        {
+          "id": "e13",
+          "note": "",
+          "type": "return"
+        },
+        {
+          "id": "e14",
+          "note": "",
+          "type": "ending",
+          "title": "The End",
+          "kind": "good"
+        }
+      ],
+      "notes": "",
+      "tags": [],
+      "position": null,
+      "source": null
+    }
+  ],
+  "templates": [
+    {
+      "id": "intro",
+      "name": "Introduction",
+      "description": "",
+      "events": [
+        {
+          "id": "t1",
+          "note": "",
+          "type": "dialogue",
+          "speakerId": null,
+          "text": "Once upon a time.",
+          "expression": "",
+          "voiceAssetId": null,
+          "textSpeed": null,
+          "autoAdvance": false
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "sources": [
+      {
+        "id": "docs",
+        "name": "My VN",
+        "kind": "folder",
+        "location": "MyVN",
+        "permission": "read",
+        "enabled": true,
+        "lastSync": "",
+        "files": [
+          {
+            "path": "characters/alice.md",
+            "hash": "abc",
+            "size": 10,
+            "modified": "",
+            "role": "character",
+            "entityId": "alice",
+            "truth": [
+              "profile"
+            ],
+            "syncedHash": "abc"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@ export function WritingNav({ active }: { active: "courses" | "studio" }) {
       <nav aria-label="Main navigation">
         <a href="#/play">Play the story</a>
         <a href="#/courses" aria-current={active === "courses" ? "page" : undefined}>Writing courses</a>
+        <a href="#/editor">Game editor</a>
         <a href="#/studio" aria-current={active === "studio" ? "page" : undefined}>Writing Studio <span aria-hidden="true">↗</span></a>
       </nav>
     </header>

@@ -44,6 +44,7 @@ export function LandingPage({ onPlay }: LandingPageProps) {
           <button type="button" onClick={onPlay}>The game</button>
           <a href="#/courses">Writing courses</a>
           <a href="#/studio">Writing studio</a>
+          <a href="#/editor">Game editor</a>
         </nav>
       </header>
 

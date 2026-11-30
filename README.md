@@ -16,6 +16,7 @@ docs/PRD.md    the product spec
 docs/ARCHITECTURE.md   how it is built, and every place it departs from the spec
 docs/STORY.md  the chapter structure, character threads and writing standards
 docs/IMAGES.md the object-store folder layout for art, and how to upload into it
+docs/EDITOR.md the game editor: projects, DecaLove Script, builds, AI and MCP
 ```
 
 The story follows a newcomer helping Class 2-B find its place through **A Place for Us**,
@@ -25,6 +26,10 @@ keeping. Each character has something different at stake, and the player can dec
 much to get involved. See the [story guide](docs/STORY.md).
 
 ## Run it
+
+The web client also has a [visual novel game editor](docs/EDITOR.md) at `#/editor` —
+scenes, characters, choices, a story map, live preview, web and Ren'Py builds, and an AI
+agent and per-project MCP server that change projects only through reviewed tool calls.
 
 The web client also includes [writing courses and a script/novel studio](docs/WRITING.md):
 18 detailed lessons, a rich-text manuscript editor, AI-assisted scenes with 50 dialogue
