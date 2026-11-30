@@ -34,6 +34,7 @@ beforeEach(() => {
       server.data = { ...server.data, scenes: [...server.data.scenes, { ...server.data.scenes[1], id: "library", name: "Library", events: [] }] };
       return json({ ...record(), history: { id: "h1", seq: 1, actor: "Document importer" }, results: [{ index: 0, tool: "scene_create", ok: true, error: "", result: {} }] });
     }
+    if (url.includes("/mcp-token")) return json({ token: init.method === "POST" ? "tok_abc123" : null, created_at: null });
     if (url.includes("/proposals")) return json({ proposals: [] });
     if (url.includes("/activity")) return json({ activity: [] });
     if (url.includes("/history")) return json({ history: [] });
@@ -121,7 +122,9 @@ describe("the game editor", () => {
     expect(await screen.findByText("Endings")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /MCP & Knowledge/ }));
     const dialog = await screen.findByRole("dialog", { name: "MCP & Knowledge" });
-    expect(within(dialog).getByText(new RegExp(`claude mcp add --transport http decalove .*/editor/projects/${PROJECT_ID}/mcp`))).toBeTruthy();
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Create MCP address" }));
+    const command = await within(dialog).findByText(/claude mcp add --transport http decalove .*\/editor\/mcp\/tok_abc123/);
+    expect(command.textContent).not.toContain(PROJECT_ID);
     fireEvent.click(within(dialog).getByRole("radio", { name: /^Edit/ }));
     await waitFor(() => expect(saves.at(-1)?.settings.agentPermission).toBe("edit"), { timeout: 3000 });
   });

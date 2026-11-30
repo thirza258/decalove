@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import re
+import secrets
 import uuid
 import zipfile
 from datetime import datetime, timezone
@@ -168,6 +169,49 @@ class EditorService:
             await self.repo.files.put({**record, "_id": f"{created['id']}:{record['asset_id']}",
                                        "project_id": created["id"]})
         return await self.open(created["id"])
+
+    # -- MCP access -----------------------------------------------------------------
+    #
+    # Agents get their own revocable token, never the project id: the id is the editor's
+    # capability (save, apply, revert, settings), and an agent holding it could step past
+    # the permission the author chose. A token reaches only the MCP endpoint.
+
+    @staticmethod
+    def token_hash(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    async def mcp_token(self, project_id: str) -> dict:
+        if await self.repo.projects.get(project_id) is None:
+            raise EditorNotFound("Project not found")
+        record = await self.repo.tokens.get(project_id)
+        return {"token": record["token"] if record else None, "created_at": record["created_at"] if record else None}
+
+    async def issue_mcp_token(self, project_id: str) -> dict:
+        """A new MCP address for the project. Any previous one stops working at once."""
+        if await self.repo.projects.get(project_id) is None:
+            raise EditorNotFound("Project not found")
+        token = secrets.token_urlsafe(32)
+        await self.repo.tokens.put({"_id": project_id, "project_id": project_id, "token": token,
+                                    "token_hash": self.token_hash(token), "created_at": stamp()})
+        await self.repo.sessions.delete({"project_id": project_id})
+        await self.log(project_id, EDITOR_ACTOR, "mcp_token", "Created a new MCP address; the old one no longer works")
+        return {"token": token, "created_at": stamp()}
+
+    async def revoke_mcp_token(self, project_id: str) -> dict:
+        if await self.repo.projects.get(project_id) is None:
+            raise EditorNotFound("Project not found")
+        await self.repo.tokens.delete({"project_id": project_id})
+        await self.repo.sessions.delete({"project_id": project_id})
+        await self.log(project_id, EDITOR_ACTOR, "mcp_token", "Revoked MCP access")
+        return {"token": None, "created_at": None}
+
+    async def project_for_token(self, token: str) -> str:
+        if not token or len(token) > 200:
+            raise EditorNotFound("Unknown MCP address")
+        found = await self.repo.tokens.find({"token_hash": self.token_hash(token)}, sort="created_at", limit=1)
+        if not found:
+            raise EditorNotFound("Unknown MCP address")
+        return found[0]["project_id"]
 
     # -- assets -----------------------------------------------------------------------
 

@@ -5,9 +5,15 @@ import pytest
 API = "/api/v1/editor"
 
 
+def mcp_path(http, project_id):
+    token = http.post(f"{API}/projects/{project_id}/mcp-token").json()["token"]
+    assert token and project_id not in token
+    return f"{API}/mcp/{token}"
+
+
 class Client:
     def __init__(self, http, project_id):
-        self.http, self.path, self.session, self.next_id = http, f"{API}/projects/{project_id}/mcp", None, 0
+        self.http, self.path, self.session, self.next_id = http, mcp_path(http, project_id), None, 0
 
     def rpc(self, method, params=None, *, notify=False, headers=None):
         message = {"jsonrpc": "2.0", "method": method, "params": params or {}}
@@ -147,9 +153,32 @@ def test_resources_guide_and_script(client):
     assert mcp.rpc("resources/read", {"uri": "file:///etc/passwd"}).json()["error"]["code"] == -32002
 
 
+def test_agents_get_a_revocable_address_that_is_not_the_project_link(client):
+    pid = project(client, permission="read")
+    assert client.get(f"{API}/projects/{pid}/mcp-token").json()["token"] is None
+    mcp = Client(client, pid)
+    result = mcp.connect()
+    assert pid not in mcp.path and pid not in str(result)
+    script = mcp.rpc("resources/read", {"uri": "decalove://project/summary"}).json()
+    assert pid not in str(script)
+    # The project id is no longer an MCP address, and the token is not a project id.
+    assert client.post(f"{API}/projects/{pid}/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code in (404, 405)
+    token = mcp.path.rsplit("/", 1)[1]
+    assert client.put(f"{API}/projects/{token}", json={"revision": 0, "data": {}}).status_code == 422
+    assert client.get(f"{API}/projects/{pid}/mcp-token").json()["token"] == token
+    # Rotating cuts the old address off; revoking cuts every address off.
+    fresh = client.post(f"{API}/projects/{pid}/mcp-token").json()["token"]
+    assert fresh != token
+    assert mcp.rpc("ping").status_code == 404
+    assert client.post(f"{API}/mcp/{fresh}", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 200
+    assert client.delete(f"{API}/projects/{pid}/mcp-token").json()["token"] is None
+    assert client.post(f"{API}/mcp/{fresh}", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 404
+    assert client.post(f"{API}/mcp/not-a-token", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 404
+
+
 def test_transport_rules(client, monkeypatch):
     pid = project(client)
-    path = f"{API}/projects/{pid}/mcp"
+    path = mcp_path(client, pid)
     assert client.get(path).status_code == 405
     assert client.delete(path).status_code == 204
     assert client.post(path, content=b"{oops").json()["error"]["code"] == -32700

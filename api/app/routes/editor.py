@@ -1,8 +1,10 @@
 """The Game Editor's API: projects, assets, reviewed changes, the agent, builds and MCP.
 
 A project id is a capability, like a writing workspace id: anyone holding the editor link
-(or the project's MCP URL, which contains it) can open and change the project. A build
-id only plays the frozen build; it never reveals the project.
+can open and change the project. Agents never get it: MCP uses a separate, revocable token
+(``/editor/mcp/<token>``) that reaches only the MCP tools, so the permission the author
+chose cannot be bypassed through the REST routes. A build id only plays the frozen build;
+it never reveals the project.
 """
 
 from __future__ import annotations
@@ -366,9 +368,32 @@ def _mcp_allowed(request: Request) -> None:
         raise HTTPException(status_code=403, detail="Origin not allowed")
 
 
-@router.post("/projects/{project_id}/mcp")
-async def mcp(project_id: UUID, request: Request, runtime: Runtime = RuntimeDep) -> Response:
+@router.get("/projects/{project_id}/mcp-token")
+async def mcp_token(project_id: UUID, runtime: Runtime = RuntimeDep) -> dict:
+    return await call(runtime.editor.service.mcp_token(str(project_id)))
+
+
+@router.post("/projects/{project_id}/mcp-token")
+async def issue_mcp_token(project_id: UUID, runtime: Runtime = RuntimeDep) -> dict:
+    return await call(runtime.editor.service.issue_mcp_token(str(project_id)))
+
+
+@router.delete("/projects/{project_id}/mcp-token")
+async def revoke_mcp_token(project_id: UUID, runtime: Runtime = RuntimeDep) -> dict:
+    return await call(runtime.editor.service.revoke_mcp_token(str(project_id)))
+
+
+async def _mcp_project(token: str, runtime: Runtime) -> str:
+    try:
+        return await asyncio.wait_for(runtime.editor.service.project_for_token(token), timeout=12)
+    except EditorNotFound as exc:
+        raise HTTPException(status_code=404, detail="Unknown or revoked MCP address") from exc
+
+
+@router.post("/mcp/{token}")
+async def mcp(token: str, request: Request, runtime: Runtime = RuntimeDep) -> Response:
     _mcp_allowed(request)
+    project_id = await _mcp_project(token, runtime)
     try:
         message = json.loads(await body_of(request))
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -379,25 +404,26 @@ async def mcp(project_id: UUID, request: Request, runtime: Runtime = RuntimeDep)
     if isinstance(message, list):
         replies = []
         for item in message[:50]:
-            reply, _ = await call(server.handle(str(project_id), item, session), timeout=30)
+            reply, _ = await call(server.handle(project_id, item, session), timeout=30)
             if reply is not None:
                 replies.append(reply)
         return JSONResponse(replies) if replies else Response(status_code=202)
-    reply, new_session = await call(server.handle(str(project_id), message, session), timeout=30)
+    reply, new_session = await call(server.handle(project_id, message, session), timeout=30)
     if reply is None:
         return Response(status_code=202)
     return JSONResponse(reply, headers={"Mcp-Session-Id": new_session} if new_session else None)
 
 
-@router.get("/projects/{project_id}/mcp")
-async def mcp_stream(project_id: UUID, request: Request) -> Response:
+@router.get("/mcp/{token}")
+async def mcp_stream(token: str, request: Request, runtime: Runtime = RuntimeDep) -> Response:
     _mcp_allowed(request)
+    await _mcp_project(token, runtime)
     # No server-initiated messages: the spec's answer is 405 to the SSE GET.
     return Response(status_code=405, headers={"Allow": "POST, DELETE"})
 
 
-@router.delete("/projects/{project_id}/mcp")
-async def mcp_end(project_id: UUID, request: Request) -> Response:
+@router.delete("/mcp/{token}")
+async def mcp_end(token: str, request: Request, runtime: Runtime = RuntimeDep) -> Response:
     _mcp_allowed(request)
+    await _mcp_project(token, runtime)
     return Response(status_code=204)
-

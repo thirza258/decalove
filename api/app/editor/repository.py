@@ -12,7 +12,7 @@ from typing import Any, Protocol
 
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
 
-NAMES = ("projects", "files", "proposals", "history", "activity", "sessions", "builds")
+NAMES = ("projects", "files", "proposals", "history", "activity", "sessions", "builds", "tokens")
 
 
 class Collection(Protocol):
@@ -114,6 +114,8 @@ class EditorRepository:
         self.activity = collections["activity"]
         self.sessions = collections["sessions"]
         self.builds = collections["builds"]
+        #: One MCP token per project, looked up by its SHA-256 (``token_hash``).
+        self.tokens = collections["tokens"]
 
     @classmethod
     def memory(cls) -> EditorRepository:
@@ -124,4 +126,5 @@ class EditorRepository:
         repository = cls({name: MongoCollection(db[f"editor_{name}"]) for name in NAMES}, "mongo")
         for name in ("files", "proposals", "history", "activity", "builds", "sessions"):
             await db[f"editor_{name}"].create_index([("project_id", ASCENDING), ("created_at", DESCENDING)])
+        await db["editor_tokens"].create_index([("token_hash", ASCENDING)], unique=True)
         return repository

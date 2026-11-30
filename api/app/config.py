@@ -241,8 +241,8 @@ class Settings(BaseSettings):
     SESSION_GC_BATCH_LIMIT: int = 200
 
     # -- Game Editor -----------------------------------------------------------------
-    #: Serve each editor project's MCP endpoint (/api/v1/editor/projects/{id}/mcp). The
-    #: project id in the URL is the capability, as the editor link is; what an agent may
+    #: Serve editor projects' MCP endpoints (/api/v1/editor/mcp/<token>). Each token is
+    #: created and revoked by the author and reaches only the MCP tools; what an agent may
     #: change is the author's per-project choice (read / suggest / edit / full).
     EDITOR_MCP_ENABLED: bool = True
 

@@ -45,6 +45,7 @@ export interface HistoryEntry {
 export interface Activity { created_at: string; actor: string; action: string; summary: string; status: string }
 export interface Template { id: string; name: string; genre: string; description: string }
 export interface EditorStatus { storage: string; agent: boolean; mcp: boolean; files: string; templates: Template[] }
+export interface McpToken { token: string | null; created_at: string | null }
 export interface Excerpt { source: string; path: string; section: string; text: string }
 export type AgentResult =
   | { kind: "proposal"; proposal: Proposal; provider: string }
@@ -129,8 +130,9 @@ export const editorApi = {
   published: (buildId: string, signal?: AbortSignal) =>
     request<{ id: string; title: string; version: string; debug: boolean; created_at: string; project: Project }>(`/builds/${buildId}`, { signal }),
   downloadUrl: (path: string) => `${API_BASE}${API_PREFIX}${path}`,
-  mcpUrl: (id: string) => {
-    const base = API_BASE || window.location.origin;
-    return `${base}${API_PREFIX}/editor/projects/${id}/mcp`;
-  },
+  mcpToken: (id: string) => request<McpToken>(`/projects/${id}/mcp-token`),
+  issueMcpToken: (id: string) => request<McpToken>(`/projects/${id}/mcp-token`, { method: "POST" }),
+  revokeMcpToken: (id: string) => request<McpToken>(`/projects/${id}/mcp-token`, { method: "DELETE" }),
+  /** Agents get a revocable token address, never the project link. */
+  mcpUrl: (token: string) => `${API_BASE || window.location.origin}${API_PREFIX}/editor/mcp/${token}`,
 };

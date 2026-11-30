@@ -1,8 +1,9 @@
 """The DecaLove MCP server: the project's tools for agents, over Streamable HTTP.
 
-One endpoint per project (``/api/v1/editor/projects/{id}/mcp``). The URL is the
-capability, exactly as the editor link is, so it is only as shared as that link. What a
-client may *do* is the author's choice, made in the editor and never by an agent:
+One endpoint per project (``/api/v1/editor/mcp/<token>``). The token is created, rotated
+and revoked by the author in the editor; it is not the project id, so it opens the MCP
+tools and nothing else. What a client may *do* is the author's choice, made in the editor
+and never by an agent:
 
 * **read**    - read tools only
 * **suggest** - (default) changes become one proposal per session, which the author

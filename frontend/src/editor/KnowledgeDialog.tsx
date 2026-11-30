@@ -2,7 +2,7 @@
  * Settings › MCP & Knowledge: the documents behind the game, and the agents allowed in.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorError, editorApi } from "./api";
 import type { Proposal } from "./api";
 import { ReviewDialog } from "./AgentPanel";
@@ -42,7 +42,21 @@ export function KnowledgeDialog({ onClose }: { onClose: () => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const source = project.knowledge.sources.find((s) => s.id === selected) ?? project.knowledge.sources[0];
   const changes = source ? knowledge.changes[source.id] : undefined;
-  const mcpUrl = editorApi.mcpUrl(id);
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const mcpUrl = token ? editorApi.mcpUrl(token) : "";
+  useEffect(() => {
+    let active = true;
+    editorApi.mcpToken(id).then((r) => { if (active) setToken(r.token); }).catch(() => { if (active) setToken(null); });
+    return () => { active = false; };
+  }, [id]);
+  async function changeToken(action: "issue" | "revoke") {
+    setError("");
+    try {
+      const result = action === "issue" ? await editorApi.issueMcpToken(id) : await editorApi.revokeMcpToken(id);
+      setToken(result.token);
+      ui.toast(action === "issue" ? "New MCP address created. Any previous address stopped working." : "MCP access revoked.");
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "Could not change MCP access."); }
+  }
   const setSettings = (patch: Partial<Project["settings"]>) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
 
   async function importDoc(path: string) {
@@ -173,14 +187,20 @@ export function KnowledgeDialog({ onClose }: { onClose: () => void }) {
       </div>
 
       <h3 style={{ marginTop: 18 }}>MCP server for agents</h3>
-      <p className="ed-muted">Agents such as Claude Code, Claude Desktop or Cursor can read and change this project through DecaLove's own tools — never by editing files directly. The address below works like the project link: share it only with agents you trust.</p>
-      <Field label="Endpoint (Streamable HTTP)"><code className="ed-code">{mcpUrl}</code></Field>
-      <Field label="Claude Code"><code className="ed-code">{`claude mcp add --transport http decalove ${mcpUrl}`}</code></Field>
-      <details><summary className="ed-link">Other MCP clients</summary>
-        <code className="ed-code">{JSON.stringify({ mcpServers: { decalove: { type: "http", url: mcpUrl } } }, null, 2)}</code></details>
-      <div className="ed-row" style={{ margin: "8px 0" }}>
-        <button className="ed-button small" onClick={() => void navigator.clipboard?.writeText(mcpUrl).then(() => ui.toast("Copied the MCP address."))}>Copy address</button>
-      </div>
+      <p className="ed-muted">Agents such as Claude Code, Claude Desktop or Cursor can read and change this project through DecaLove's own tools — never by editing files directly. They get their own address, not your project link, so they can only do what you allow below. Revoke it at any time.</p>
+      {token === undefined ? <p className="ed-faint">Checking MCP access…</p> : !token ? (
+        <button className="ed-button" onClick={() => void changeToken("issue")}>Create MCP address</button>
+      ) : <>
+        <Field label="Endpoint (Streamable HTTP)"><code className="ed-code">{mcpUrl}</code></Field>
+        <Field label="Claude Code"><code className="ed-code">{`claude mcp add --transport http decalove ${mcpUrl}`}</code></Field>
+        <details><summary className="ed-link">Other MCP clients</summary>
+          <code className="ed-code">{JSON.stringify({ mcpServers: { decalove: { type: "http", url: mcpUrl } } }, null, 2)}</code></details>
+        <div className="ed-row" style={{ margin: "8px 0" }}>
+          <button className="ed-button small" onClick={() => void navigator.clipboard?.writeText(mcpUrl).then(() => ui.toast("Copied the MCP address."))}>Copy address</button>
+          <button className="ed-button small" onClick={() => void changeToken("issue")}>New address</button>
+          <button className="ed-button small danger" onClick={() => void changeToken("revoke")}>Revoke access</button>
+        </div>
+      </>}
       <h4 style={{ margin: "12px 0 6px" }}>What agents may do</h4>
       <div className="ed-perms" role="radiogroup" aria-label="Agent permission">
         {PERMISSIONS.map((p) => (

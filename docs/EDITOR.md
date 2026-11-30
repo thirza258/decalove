@@ -170,16 +170,17 @@ character, generate documentation) and every editor tool keep working.
 
 ## The MCP server
 
-Each project is an MCP server at `/api/v1/editor/projects/<id>/mcp` (Streamable HTTP, JSON
-responses; no SDK). With Claude Code:
+Each project can serve MCP at `/api/v1/editor/mcp/<token>` (Streamable HTTP, JSON responses;
+no SDK). The author creates the address in **MCP & Knowledge**, and can replace it (the old one
+stops working at once) or revoke it. With Claude Code:
 
 ```bash
-claude mcp add --transport http decalove https://<your-host>/api/v1/editor/projects/<id>/mcp
+claude mcp add --transport http decalove https://<your-host>/api/v1/editor/mcp/<token>
 ```
 
-The URL contains the project id and is therefore as powerful as the editor link: share it only
-with agents you trust. What an agent may do is the author's choice, made in the editor and never
-changeable by an agent:
+The token is not the project id. It reaches the MCP tools and nothing else, so an agent cannot
+use the editor's own routes (save, apply, revert, settings) to step past its permission. What an
+agent may do is the author's choice, made in the editor and never changeable by an agent:
 
 | Permission | Reads | Changes |
 | --- | --- | --- |
@@ -201,8 +202,8 @@ Tools (underscored names, because MCP clients prefix them): `project_get_info`,
 correct itself; every call appears in the Activity drawer.
 
 `EDITOR_MCP_ENABLED=False` turns the endpoints off. Requests carrying an `Origin` outside
-`CORS_ORIGINS` are refused. Agents cannot upload files, change the permission or reach any other
-project.
+`CORS_ORIGINS` are refused. Agents cannot upload files, change the permission, apply their own
+proposals or reach any other project.
 
 ## Not built yet
 
