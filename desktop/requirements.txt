@@ -1,0 +1,7 @@
+# The desktop app: the story engine's own dependencies plus the UI toolkit.
+# PySide6 (LGPL-3.0) is the only Qt binding used. The Essentials and Addons wheels
+# cover QtWidgets and QtMultimedia; QtWebEngine is not needed and not installed.
+-r ../api/requirements.txt
+PySide6-Essentials==6.12.1
+PySide6-Addons==6.12.1
+keyring==25.7.0
