@@ -2,7 +2,7 @@
 
 > *A visual novel where the story is written for you, not just played by you.*
 
-A visual novel for the web and Ren'Py, directed at runtime by an AI story engine. The
+A visual novel for the web, Ren'Py and Android, directed at runtime by an AI story engine. The
 player reads dialogue and picks options like any VN — and can also just *type what they
 want to do*. The engine turns that into story, keeps four characters' relationships and
 memories straight, and generates the next run of beats behind the scenes so the seams
@@ -11,8 +11,10 @@ never show.
 ```
 game/          Ren'Py client  - presentation, input, placeholder art
 frontend/      React web client - the same story and player choices
+android/       Native Android client - Kotlin, Jetpack Compose, Room, Coil
 api/           FastAPI engine - director, narrative, validator, memory, images
 docs/PRD.md    the product spec
+docs/ANDROID.md the native client, verified API contracts and release signing
 docs/ARCHITECTURE.md   how it is built, and every place it departs from the spec
 docs/STORY.md  the chapter structure, character threads and writing standards
 docs/IMAGES.md the object-store folder layout for art, and how to upload into it
@@ -62,6 +64,18 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+For the Android client, open `android/` in Android Studio or build from the command
+line. Debug builds reach an emulator host at `http://10.0.2.2:8000/api/v1/`:
+
+```bash
+cd android
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+See [docs/ANDROID.md](docs/ANDROID.md) for the playback contract, capability gaps and
+signed release workflow.
 
 ### Turning the AI on
 

@@ -61,6 +61,10 @@ async def get_world(runtime: Runtime = RuntimeDep) -> WorldOut:
                 role=character.role,
                 expressions=list(character.expressions),
                 palette=list(character.palette),
+                personality=character.personality,
+                speech=character.speech,
+                likes=list(character.likes),
+                dislikes=list(character.dislikes),
             )
             for character in world.characters
         ],

@@ -1,0 +1,142 @@
+name: Release
+
+# Builds the native Android client alongside the platform release. Tag pushes also
+# publish the signed APK/AAB and checksums on the GitHub release.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name for a manual Android release (e.g. 0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK / AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DECALOVE_API_BASE: ${{ vars.DECALOVE_API_BASE }}
+      DECALOVE_RELEASE_STORE_FILE: ${{ github.workspace }}/android/release.jks
+      DECALOVE_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      DECALOVE_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      DECALOVE_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate release configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DECALOVE_API_BASE}" ]; then
+            echo "::error::Set the repository variable DECALOVE_API_BASE (https://host/api/v1/)."
+            exit 1
+          fi
+          for name in DECALOVE_RELEASE_STORE_PASSWORD DECALOVE_RELEASE_KEY_ALIAS DECALOVE_RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing Android signing secret for ${name}."
+              exit 1
+            fi
+          done
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "::error::Missing secret ANDROID_KEYSTORE_BASE64."
+            exit 1
+          fi
+          case "${DECALOVE_API_BASE}" in
+            https://*) ;;
+            *) echo "::error::Release API base must use HTTPS."; exit 1 ;;
+          esac
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: Decode signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.jks
+          test -s android/release.jks
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: Resolve version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          else
+            VERSION_NAME="${INPUT_VERSION}"
+          fi
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:testDebugUnitTest \
+            -PDECALOVE_API_BASE="${DECALOVE_API_BASE}" \
+            -PDECALOVE_VERSION_NAME="${VERSION_NAME}" \
+            -PDECALOVE_VERSION_CODE="${VERSION_CODE}"
+
+      - name: Build debug, release APK and AAB
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease :app:bundleRelease \
+            -PDECALOVE_API_BASE="${DECALOVE_API_BASE}" \
+            -PDECALOVE_VERSION_NAME="${VERSION_NAME}" \
+            -PDECALOVE_VERSION_CODE="${VERSION_CODE}"
+
+      - name: Checksums for public release assets
+        working-directory: android
+        run: |
+          set -euo pipefail
+          # The debuggable APK is an internal CI artifact only: it permits cleartext
+          # and a runtime server override, so it must not be published to players.
+          sha256sum \
+            app/build/outputs/apk/release/*.apk \
+            app/build/outputs/bundle/release/*.aab > SHA256SUMS
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: decalove-android-${{ env.VERSION_NAME }}
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/SHA256SUMS
+
+      - name: Publish GitHub release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/SHA256SUMS

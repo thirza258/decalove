@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -89,6 +90,11 @@ class GameStateOut(BaseModel):
     ended: bool
     pending: BatchState | None = None
     recent_summary: list[str] = Field(default_factory=list)
+    #: Saved-ledger metadata for clients with a story library. Additive: existing
+    #: clients ignore it, and a missing value is not an error for a mobile cache.
+    total_steps: int = 0
+    updated_at: datetime | None = None
+    last_played_at: datetime | None = None
 
 
 class NextStepOut(BaseModel):
@@ -126,6 +132,12 @@ class CharacterOut(BaseModel):
     role: str
     expressions: list[str]
     palette: list[str]
+    #: Authored profile copy for the character gallery. Never includes the character's
+    #: secret: that is writer guidance, not shared knowledge (docs/STORY.md).
+    personality: str = ""
+    speech: str = ""
+    likes: list[str] = Field(default_factory=list)
+    dislikes: list[str] = Field(default_factory=list)
 
 
 class LocationOut(BaseModel):

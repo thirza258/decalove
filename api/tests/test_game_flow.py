@@ -66,6 +66,14 @@ class TestNewGame:
         assert state["player"]["name"] == "Rin"
         assert state["player"]["pronouns"] == "she/her"
 
+    def test_state_exposes_library_metadata_without_the_step_ledger(self, client):
+        """The mobile library needs timestamps and progress, not every step."""
+        state = new_game(client)
+        assert state["total_steps"] > 0
+        assert state["updated_at"]
+        assert state["last_played_at"]
+        assert state["current_step_index"] == -1
+
     def test_skip_opening_fast_forwards_cursor_and_commits_state(self, client):
         state = new_game(client)
         game_id = state["game_id"]
@@ -430,6 +438,10 @@ class TestOperational:
         for character in world["characters"]:
             assert len(character["palette"]) == 2
             assert character["expressions"]
+            # Gallery copy is additive; a character's secret is never sent.
+            assert character["personality"]
+            assert character["speech"]
+            assert "secret" not in character
         for location in world["locations"]:
             assert location["ambience"], "pending beats need in-world filler for this location"
 
