@@ -13,33 +13,29 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use(::load)
 }
-val releaseStoreFile: String? =
-    localProperties.getProperty("DECALOVE_RELEASE_STORE_FILE")
-        ?: System.getenv("DECALOVE_RELEASE_STORE_FILE")
-val releaseStorePassword: String? =
-    localProperties.getProperty("DECALOVE_RELEASE_STORE_PASSWORD")
-        ?: System.getenv("DECALOVE_RELEASE_STORE_PASSWORD")
-val releaseKeyAlias: String? =
-    localProperties.getProperty("DECALOVE_RELEASE_KEY_ALIAS")
-        ?: System.getenv("DECALOVE_RELEASE_KEY_ALIAS")
-val releaseKeyPassword: String? =
-    localProperties.getProperty("DECALOVE_RELEASE_KEY_PASSWORD")
-        ?: System.getenv("DECALOVE_RELEASE_KEY_PASSWORD")
+fun resolveSigningProperty(localProperties: Properties, name: String): String? =
+    localProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(name)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile: String? = resolveSigningProperty(localProperties, "DECALOVE_RELEASE_STORE_FILE")
+val releaseStorePassword: String? = resolveSigningProperty(localProperties, "DECALOVE_RELEASE_STORE_PASSWORD")
+val releaseKeyAlias: String? = resolveSigningProperty(localProperties, "DECALOVE_RELEASE_KEY_ALIAS")
+val releaseKeyPassword: String? = resolveSigningProperty(localProperties, "DECALOVE_RELEASE_KEY_PASSWORD")
 val hasReleaseSigning =
     releaseStoreFile != null && releaseStorePassword != null &&
         releaseKeyAlias != null && releaseKeyPassword != null
 
 /** Override with -PDECALOVE_API_BASE=https://host/api/v1/ for a real deployment. */
 val configuredApiBase: String =
-    providers.gradleProperty("DECALOVE_API_BASE").orNull
+    providers.gradleProperty("DECALOVE_API_BASE").orNull?.takeIf { it.isNotBlank() }
         ?: "https://api.example.invalid/api/v1/"
 
 val configuredDebugApiBase: String =
-    providers.gradleProperty("DECALOVE_DEBUG_API_BASE").orNull
+    providers.gradleProperty("DECALOVE_DEBUG_API_BASE").orNull?.takeIf { it.isNotBlank() }
         ?: "http://10.0.2.2:8000/api/v1/"
 
 val configuredVersionName: String =
-    providers.gradleProperty("DECALOVE_VERSION_NAME").orNull ?: "0.1.0"
+    providers.gradleProperty("DECALOVE_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "0.1.0"
 val configuredVersionCode: Int =
     providers.gradleProperty("DECALOVE_VERSION_CODE").orNull?.toIntOrNull() ?: 1
 
