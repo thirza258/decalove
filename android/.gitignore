@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+/release/
+*.jks
+*.keystore
+# Kotlin compiler scratch
+.kotlin/

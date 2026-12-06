@@ -868,6 +868,9 @@ class GameService:
             ended=session.ended,
             pending=session.pending,
             recent_summary=session.history[-8:],
+            total_steps=len(session.steps),
+            updated_at=session.updated_at,
+            last_played_at=session.last_played_at,
         )
 
     @staticmethod

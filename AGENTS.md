@@ -31,5 +31,7 @@ MongoDB/MinIO integration tests skip when those services are absent. Use
 `tests/test_long_playthrough.py` for relationship balance through an ending.
 
 For client changes, from `frontend/` run `npm test`, `npm run build`, and `npm run lint`.
-New dependencies are not needed for ordinary story or agent changes. Run
-`git diff --check` before handing changes back.
+For native client changes, from `android/` run `./gradlew :app:testDebugUnitTest`,
+`:app:assembleDebug`, and `:app:lintDebug`; instrumentation tests need a device. New
+dependencies are not needed for ordinary story or agent changes. Run `git diff --check`
+before handing changes back.
