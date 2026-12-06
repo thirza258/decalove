@@ -198,6 +198,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      signed: ${{ steps.config.outputs.signed }}
     env:
       DECALOVE_API_BASE: ${{ vars.DECALOVE_API_BASE }}
       DECALOVE_RELEASE_STORE_FILE: ${{ github.workspace }}/android/release.jks
@@ -214,37 +216,50 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Validate release configuration
         shell: bash
         run: |
           set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || ls -d "${SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)"
+          yes | "${SDKMANAGER}" --licenses > /dev/null || true
+          "${SDKMANAGER}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate release configuration
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
           if [ -z "${DECALOVE_API_BASE}" ]; then
-            echo "::error::Set the repository variable DECALOVE_API_BASE (https://host/api/v1/)."
-            exit 1
+            missing+=("vars.DECALOVE_API_BASE")
+          else
+            case "${DECALOVE_API_BASE}" in
+              https://*) ;;
+              *) echo "::error::Release API base must use HTTPS."; exit 1 ;;
+            esac
           fi
           for name in DECALOVE_RELEASE_STORE_PASSWORD DECALOVE_RELEASE_KEY_ALIAS DECALOVE_RELEASE_KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing Android signing secret for ${name}."
-              exit 1
+              missing+=("secret:${name}")
             fi
           done
           if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
-            echo "::error::Missing secret ANDROID_KEYSTORE_BASE64."
-            exit 1
+            missing+=("secret:ANDROID_KEYSTORE_BASE64")
           fi
-          case "${DECALOVE_API_BASE}" in
-            https://*) ;;
-            *) echo "::error::Release API base must use HTTPS."; exit 1 ;;
-          esac
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "HAS_SIGNED_CONFIG=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Missing Android release configuration (${missing[*]}); building unsigned/debug CI artifacts only and skipping public Android release upload."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "HAS_SIGNED_CONFIG=false" >> "$GITHUB_ENV"
+          fi
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
       - name: Decode signing keystore
+        if: env.HAS_SIGNED_CONFIG == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -286,7 +301,7 @@ jobs:
             -PDECALOVE_VERSION_NAME="${VERSION_NAME}" \
             -PDECALOVE_VERSION_CODE="${VERSION_CODE}"
 
-      - name: Checksums for public release assets
+      - name: Checksums for release artifacts
         working-directory: android
         run: |
           set -euo pipefail
@@ -305,6 +320,7 @@ jobs:
           retention-days: 7
 
       - name: Upload signed Android release assets
+        if: env.HAS_SIGNED_CONFIG == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: android-release-${{ env.VERSION_NAME }}
@@ -315,10 +331,22 @@ jobs:
             android/SHA256SUMS
           retention-days: 7
 
+      - name: Upload unsigned Android CI artifacts
+        if: env.HAS_SIGNED_CONFIG != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned-${{ env.VERSION_NAME }}
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/SHA256SUMS
+          retention-days: 7
+
   publish-android:
     name: Publish Android release assets
     needs: [android, release]
-    if: always() && startsWith(github.ref, 'refs/tags/') && needs.android.result == 'success'
+    if: always() && startsWith(github.ref, 'refs/tags/') && needs.release.result == 'success' && needs.android.result == 'success' && needs.android.outputs.signed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
