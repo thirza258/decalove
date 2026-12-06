@@ -406,16 +406,52 @@ def _build_providers(
     return chat, image, embedder
 
 
-async def build_runtime(settings: Settings) -> Runtime:
+@dataclass
+class ProviderSet:
+    """Providers chosen by the host instead of from OpenRouter settings."""
+
+    chat: ChatProvider | None
+    fallback_chats: list[ChatProvider]
+    image: ImageProvider
+    embedder: EmbeddingProvider
+    model_chain: list[str]
+    #: Reads the player's typed intent. ``None`` keeps it deterministic; defaults to ``chat``.
+    director_chat: ChatProvider | None = None
+    director_chat_set: bool = False
+
+
+@dataclass
+class RuntimeOverrides:
+    """Seams for hosts other than the web API, such as the desktop engine sidecar.
+
+    Anything left ``None`` is built from settings exactly as the API builds it, so the
+    web deployment is unaffected. A host that supplies persistence is not probed for
+    MongoDB or MinIO at all.
+    """
+
+    persistence: tuple[GameRepository, MemoryRepository, ChronicleRepository, AssetRepository, str] | None = None
+    intel: tuple[KnowledgeRepository, ThreadRepository, TraceRepository] | None = None
+    store: tuple[AssetStore, str] | None = None
+    providers: ProviderSet | None = None
+
+
+async def build_runtime(settings: Settings, overrides: RuntimeOverrides | None = None) -> Runtime:
+    overrides = overrides or RuntimeOverrides()
     world = get_world(None)
-    games, memories, chronicle, assets_repo, storage_backend = await _build_persistence(settings)
-    knowledge_repo, thread_repo, trace_repo = await _build_intel(settings, storage_backend)
-    store, asset_backend = _build_asset_store(settings)
-    story_model, fallback_models = await _resolve_story_models(settings)
-    chat, image, embedder = _build_providers(settings, chat_model=story_model)
-    fallback_chats = []
+    games, memories, chronicle, assets_repo, storage_backend = (
+        overrides.persistence or await _build_persistence(settings))
+    knowledge_repo, thread_repo, trace_repo = (
+        overrides.intel or await _build_intel(settings, storage_backend))
+    store, asset_backend = overrides.store or _build_asset_store(settings)
+    if overrides.providers is not None:
+        chat, image, embedder = overrides.providers.chat, overrides.providers.image, overrides.providers.embedder
+        story_model, fallback_models = "", []
+    else:
+        story_model, fallback_models = await _resolve_story_models(settings)
+        chat, image, embedder = _build_providers(settings, chat_model=story_model)
+    fallback_chats = list(overrides.providers.fallback_chats) if overrides.providers else []
     seen = {story_model}
-    if settings.WEB_MODE and settings.has_llm:
+    if settings.WEB_MODE and settings.has_llm and overrides.providers is None:
         for model in fallback_models:
             if not model or model in seen:
                 continue
@@ -425,7 +461,8 @@ async def build_runtime(settings: Settings) -> Runtime:
                 require_parameters=settings.OPENROUTER_REQUIRE_PARAMETERS,
                 **_openrouter_options(settings),
             ))
-    model_chain = [story_model, *[model for model in fallback_models if model in seen]]
+    model_chain = (list(overrides.providers.model_chain) if overrides.providers
+                   else [story_model, *[model for model in fallback_models if model in seen]])
 
     # A separate judge model (free by default) rather than the story model, so the
     # evaluator's taste does not share the writer's blind spots -- and so judging does
@@ -449,7 +486,10 @@ async def build_runtime(settings: Settings) -> Runtime:
     )
     scripted = ScriptedNarrator(world)
     director = DirectorAgent(
-        world, chat=chat, safety=safety, ending_min_steps=settings.ENDING_MIN_STEPS,
+        world,
+        chat=(overrides.providers.director_chat if overrides.providers and overrides.providers.director_chat_set
+              else chat),
+        safety=safety, ending_min_steps=settings.ENDING_MIN_STEPS,
         steps_per_arc=settings.STEPS_PER_ARC,
     )
     narrative = NarrativeAgent(
