@@ -26,6 +26,22 @@ define gui.show_name = True
 define config.version = "1.0"
 
 
+## Interface languages live in game/tl/<code>/, generated from locales/ by
+## scripts/sync_locales.py. On first launch the system's language is used when the
+## game has it; after that, the player's choice in Preferences.
+
+define config.enable_language_autodetect = True
+
+init python:
+
+    ## Ren'Py's own lookup maps a locale to a long name such as "japanese"; this
+    ## game's languages are named by their codes, so a locale's code is the name.
+    def decalove_locale_to_language(locale, region):
+        return locale if locale in renpy.known_languages() else None
+
+    config.locale_to_language_function = decalove_locale_to_language
+
+
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
 

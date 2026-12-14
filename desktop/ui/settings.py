@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from desktop.bridge import EngineBridge
 from desktop.prefs import Prefs
+from shared.i18n import LANGUAGES
 
 DISCLOSURE = (
     "Cloud providers receive what they need to do their job, over an encrypted connection:\n\n"
@@ -216,8 +217,15 @@ class SettingsPage(QWidget):
         self.skip_read = QCheckBox(self.tr("Skip only lines already read"))
         self.voice_auto = QCheckBox(self.tr("Play voices automatically"))
         self.volume = QDoubleSpinBox(minimum=0, maximum=1, singleStep=0.05)
+        self.language = QComboBox()
+        self.language.addItem(self.tr("System language"), "")
+        for code, name in LANGUAGES.items():
+            self.language.addItem(name, code)
+        self.language.setAccessibleName(self.tr("Language"))
         display = QWidget()
         form = QFormLayout(display)
+        form.addRow(self.tr("Language"), self.language)
+        form.addRow("", QLabel(self.tr("A new language shows after DecaLove restarts."), objectName="muted"))
         form.addRow(self.tr("Text speed"), self.text_speed)
         form.addRow(self.tr("Font size"), self.font_size)
         for widget in (self.high_contrast, self.reduce_motion, self.text_only, self.skip_read, self.voice_auto):
@@ -293,6 +301,7 @@ class SettingsPage(QWidget):
         self.skip_read.setChecked(p.skip_read_only)
         self.voice_auto.setChecked(p.voice_auto_play)
         self.volume.setValue(p.voice_volume)
+        self.language.setCurrentIndex(max(self.language.findData(p.language), 0))
 
     def _loaded(self, view: dict | None, error) -> None:
         if error:
@@ -372,6 +381,7 @@ class SettingsPage(QWidget):
                                                          self.text_only.isChecked())
         p.auto_delay_ms, p.skip_read_only = self.auto_delay.value(), self.skip_read.isChecked()
         p.voice_auto_play, p.voice_volume = self.voice_auto.isChecked(), self.volume.value()
+        p.language = self.language.currentData() or ""
         self.save_prefs()
         self.prefs_changed.emit()
 

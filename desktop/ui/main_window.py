@@ -27,7 +27,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("DecaLove")
         self.resize(1280, 800)
         self.data_dir = Path(data_dir) if data_dir else default_data_dir()
-        self.prefs_path = self.data_dir / "config" / "ui.json"
+        self.prefs_path = Prefs.path_for(self.data_dir)
         self.prefs = Prefs.load(self.prefs_path)
         self.bridge = EngineBridge(self.data_dir, self)
         self.current_game: str | None = None

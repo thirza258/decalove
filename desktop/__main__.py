@@ -8,6 +8,7 @@ launches that sidecar and talks to it over the local socket.
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,6 +41,13 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName("DecaLove")
     app.setApplicationVersion(__version__)
+    # Before any widget exists: widgets translate their text when they are built.
+    from desktop import i18n
+    from desktop.prefs import Prefs
+    from shared.paths import default_data_dir
+
+    data_dir = Path(args.data_dir) if args.data_dir else default_data_dir()
+    i18n.install(app, Prefs.load(Prefs.path_for(data_dir)).language)
     window = MainWindow(args.data_dir)
     window.show()
     window.start()

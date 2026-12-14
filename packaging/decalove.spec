@@ -33,7 +33,9 @@ a = Analysis(
     [str(ROOT / "desktop" / "__main__.py")],
     pathex=[str(ROOT), str(ROOT / "api")],
     binaries=[],
-    datas=[(str(ROOT / "LICENSE"), ".")] if (ROOT / "LICENSE").exists() else [],
+    # locales/ is read at run time by shared.i18n (sys._MEIPASS/locales when frozen).
+    datas=[(str(ROOT / "locales"), "locales")]
+    + ([(str(ROOT / "LICENSE"), ".")] if (ROOT / "LICENSE").exists() else []),
     hiddenimports=hidden,
     excludes=excludes,
     noarchive=False,

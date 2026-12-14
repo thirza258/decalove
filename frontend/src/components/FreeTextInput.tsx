@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 
 interface Props {
   onSubmit: (text: string) => void;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function FreeTextInput({ onSubmit, onCancel }: Props) {
+  const { t } = useI18n();
   const [value, setValue] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -33,7 +35,7 @@ export function FreeTextInput({ onSubmit, onCancel }: Props) {
         className="w-[790px] rounded-sm border border-vn-muted bg-vn-void/95 px-10 py-8"
       >
         <label htmlFor="vn-freetext" className="block text-[24px] text-white">
-          What do you do?
+          {t("what.do.you.do")}
         </label>
         <p className="mt-1 mb-4 text-[14px] text-white/50">
           Write any dialogue or action — the AI narrator will adapt the story and character reactions to your input.

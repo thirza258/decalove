@@ -20,6 +20,9 @@ Ren'Py client (`game/`). Read `docs/STORY.md` before changing story direction.
 - Keep the static opening aligned in `api/app/agents/scripted.py`,
   `frontend/src/game/opening.ts`, and `game/decalove/60_static_opening.rpy`.
   The choice is server index 14; handoff ends at index 19. Its tail stays in the library.
+- Interface translations live in `locales/<code>.json`; `locales/en.json` holds the exact
+  English the code shows. After changing either, run `make locales` and commit the
+  generated `game/tl/<code>/decalove.rpy` and `frontend/src/locales/`.
 - Keep character-memory inserts idempotent. Memory indexing is secondary to the story
   ledger and must not block delivery when its provider is unavailable.
 

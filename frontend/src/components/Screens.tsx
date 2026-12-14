@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Profile } from "../game/machine";
+import { useI18n } from "../i18n";
 
 const PANEL =
   "w-[790px] rounded-sm border border-vn-muted bg-vn-void/90 px-10 py-8 text-white";
@@ -212,10 +213,11 @@ export function OfflineScreen({
   message: string | null;
   onBack: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Centered>
       <div className={PANEL}>
-        <h2 className="text-[30px]">Cannot reach the Decalove story engine.</h2>
+        <h2 className="text-[30px]">{t("cannot.reach.engine")}</h2>
         <p className="mt-4 text-[20px] text-vn-idle">{message}</p>
         <p className="mt-4 text-[18px] text-vn-idle">
           Start it with:{" "}
@@ -229,10 +231,11 @@ export function OfflineScreen({
 
 /** `screen decalove_expired`: the server is fine; this story is not. */
 export function ExpiredScreen({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
   return (
     <Centered>
       <div className={PANEL}>
-        <h2 className="text-[30px]">This story has closed.</h2>
+        <h2 className="text-[30px]">{t("this.story.has.closed")}</h2>
         <p className="mt-4 text-[20px] text-vn-idle">
           Stories that go uncontinued are cleared after a week, and this one was among them.
           The people in it have moved on.
@@ -258,13 +261,14 @@ export function EndingOverlay({ onBack }: { onBack: () => void }) {
 }
 
 function BackButton({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={onBack}
       className="mt-8 cursor-pointer text-[20px] text-vn-accent transition-colors hover:text-vn-hover"
     >
-      Back to the main menu
+      {t("back.to.main.menu")}
     </button>
   );
 }

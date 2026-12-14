@@ -23,6 +23,11 @@ class Prefs:
     voice_auto_play: bool = True
     voice_volume: float = 0.9
     show_status_panel: bool = False
+    language: str = ""  # a code from shared.i18n.LANGUAGES; empty follows the system
+
+    @staticmethod
+    def path_for(data_dir: Path) -> Path:
+        return data_dir / "config" / "ui.json"
 
     @classmethod
     def load(cls, path: Path) -> "Prefs":

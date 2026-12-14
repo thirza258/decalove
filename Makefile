@@ -17,7 +17,7 @@ SHELL := /bin/sh
 
 # Nothing here produces a file named after its target.
 .PHONY: help up up-gpu up-no-web restart down logs ps env \
-        check test test-api test-web lint build-web clean-web install
+        check test test-api test-web lint build-web clean-web install locales
 
 .DEFAULT_GOAL := help
 
@@ -61,6 +61,7 @@ $(API)/.env:
 # -- verification ---------------------------------------------------------------------
 
 check: test-api lint test-web build-web ## Everything AGENTS.md asks for before handing work back
+	python3 scripts/sync_locales.py --check
 	@git diff --check
 	@printf '\nall checks passed.\n'
 
@@ -82,6 +83,10 @@ install: ## Install both dependency sets for local (non-Docker) development
 	cd $(API) && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 	cd $(WEB) && npm install
 	@printf '\nSDXL extras are deliberately not installed: see api/requirements-sdxl.txt.\n'
+
+locales: ## Rebuild game/tl/ and frontend/src/locales/ after editing locales/*.json
+	python3 scripts/sync_locales.py
+	@python3 scripts/sync_locales.py --report
 
 clean-web: ## Remove the client build output
 	rm -rf $(WEB)/dist
