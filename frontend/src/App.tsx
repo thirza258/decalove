@@ -14,6 +14,7 @@ import { SceneHud } from "./components/SceneHud";
 import { StoryLog } from "./components/StoryLog";
 import { LandingPage } from "./components/LandingPage";
 import { LegalPage } from "./components/LegalPage";
+import { DocsPage } from "./components/DocsPage";
 import {
   EndingOverlay,
   GenerationErrorModal,
@@ -29,6 +30,7 @@ import { useDecalove } from "./hooks/useDecalove";
 import { useTypewriter } from "./hooks/useTypewriter";
 import { humanise } from "./game/art";
 import "./writing.css";
+import { languagePath, stripLanguagePrefix, useI18n } from "./i18n";
 import { WritingWorkspaceProvider } from "./writing/workspace";
 
 const CoursesPage = lazy(() => import("./components/CoursesPage"));
@@ -37,10 +39,10 @@ const EditorApp = lazy(() => import("./editor/EditorApp"));
 
 function currentPage() {
   const hash = window.location.hash.replace(/^#\/?/, '').split("?")[0];
-  if (["privacy", "terms"].includes(hash)) return hash;
+  if (["privacy", "terms", "docs"].includes(hash)) return hash;
   if (["play", "courses", "studio", "editor", "game"].includes(hash)) return hash;
-  const path = window.location.pathname.replace(/^\//, '').split("?")[0];
-  if (["privacy", "terms"].includes(path)) return path;
+  const path = stripLanguagePrefix(window.location.pathname).replace(/\/+$/, "").split("?")[0];
+  if (["privacy", "terms", "courses", "docs"].includes(path)) return path;
   return "home";
 }
 
@@ -56,6 +58,7 @@ const INTRO = [
 ];
 
 export default function App() {
+  const { lang } = useI18n();
   const [page, setPage] = useState(currentPage);
   const [workspaceKey, setWorkspaceKey] = useState(currentWorkspace);
   const [exercise, setExercise] = useState("");
@@ -67,11 +70,23 @@ export default function App() {
       if (root) root.scrollTop = 0;
     };
     window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
+    window.addEventListener("popstate", navigate);
+    return () => {
+      window.removeEventListener("hashchange", navigate);
+      window.removeEventListener("popstate", navigate);
+    };
   }, []);
-  if (page === "play") return <GamePlayer onHome={() => { window.location.hash = "/"; }} />;
+  const goHome = () => {
+    if (stripLanguagePrefix(window.location.pathname)) {
+      window.history.pushState(null, "", languagePath(lang));
+      setPage("home");
+    }
+    window.location.hash = "/";
+  };
+  if (page === "play") return <GamePlayer onHome={goHome} />;
+  if (page === "docs") return <DocsPage onHome={goHome} onPlay={() => { window.location.hash = "/play"; }} />;
   if (page === "privacy" || page === "terms") {
-    return <LegalPage initialTab={page} onHome={() => { window.location.hash = "/"; }} />;
+    return <LegalPage initialTab={page} onHome={goHome} />;
   }
   if (page === "home") return <LandingPage onPlay={() => { window.location.hash = "/play"; }} />;
   if (page === "editor" || page === "game") {

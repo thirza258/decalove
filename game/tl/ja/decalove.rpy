@@ -31,6 +31,9 @@ translate ja strings:
     old "Quit"
     new "終了"
 
+    old "{#file_time}%A, %B %d %Y, %H:%M"
+    new "{#file_time}%Y年%m月%d日 (%a) %H:%M"
+
     old "empty slot"
     new "空"
 
@@ -107,7 +110,7 @@ translate ja strings:
     new "バージョン [config.version!t]\n"
 
     old "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
-    new "Ren'Py [renpy.version_only] で作成\n\n[renpy.license!t]"
+    new "{a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only] で作成\n\n[renpy.license!t]"
 
     old "Keyboard"
     new "キーボード"
@@ -119,40 +122,40 @@ translate ja strings:
     new "ゲームパッド"
 
     old "Advances dialogue and activates the interface."
-    new "ダイアログ進める・インターフェース有効"
+    new "ダイアログを進め、インターフェースを有効にします。"
 
     old "Advances dialogue without selecting choices."
-    new "選択なしでダイアログ進める"
+    new "選択せずにダイアログを進めます。"
 
     old "Navigate the interface."
-    new "インターフェースナビゲーション"
+    new "インターフェースを操作します。"
 
     old "Accesses the game menu."
-    new "メニュー開く"
+    new "ゲームメニューを開きます。"
 
     old "Skips dialogue while held down."
-    new "ダイアログスキップ（長押し）"
+    new "長押ししている間ダイアログをスキップします。"
 
     old "Toggles dialogue skipping."
-    new "ダイアログスキップ切り替え"
+    new "ダイアログスキップを切り替えます。"
 
     old "Rolls back to earlier dialogue."
-    new "Earlier ダイアログへ戻る"
+    new "前のダイアログに戻ります。"
 
     old "Rolls forward to later dialogue."
-    new "Later ダイアログへ進む"
+    new "次のダイアログに進みます。"
 
     old "Hides the user interface."
-    new "インターフェース非表示"
+    new "UIを非表示にします。"
 
     old "Takes a screenshot."
-    new "スクリーンショット"
+    new "スクリーンショットを撮ります。"
 
     old "Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}."
-    new "ボイス読み上げ切り替え"
+    new "音声による{a=https://www.renpy.org/l/voicing}読み上げ補助{/a}を切り替えます。"
 
     old "Opens the accessibility menu."
-    new "アクセシビリティメニューを開く"
+    new "アクセシビリティメニューを開きます。"
 
     old "Left Click"
     new "左クリック"
@@ -173,34 +176,34 @@ translate ja strings:
     new "右ショルダー"
 
     old "The story engine stopped responding while writing."
-    new "ライティング中にストーリー エンジンが応答停止。"
+    new "執筆中にストーリーエンジンが応答を停止しました。"
 
     old "No response from the server."
-    new "サーバーからの応答なし。"
+    new "サーバーからの応答がありません。"
 
     old "Say something else..."
     new "何か他のことを話す..."
 
     old "Cannot reach the Decalove story engine."
-    new "Decalove story engine に接続できません"
+    new "Decalove ストーリーエンジンに接続できません。"
 
     old "Start it with: \ uvicorn app.main:app --reload --port 8000"
-    new "Start: uvicorn app.main:app --reload --port 8000"
+    new "起動コマンド: \ uvicorn app.main:app --reload --port 8000"
 
     old "Back to the main menu"
     new "メインメニューに戻る"
 
     old "This story has closed."
-    new "このストーリーは閉じられました。"
+    new "このストーリーは終了しました。"
 
     old "Stories that go uncontinued are cleared after a week, and this save points at one of them. The people in it have moved on."
-    new "継続されないストーリーは1週間後に削除され、このセーブはそのうちの1つを指します。そこにいる人は前に進んでいます。"
+    new "続けられないストーリーは1週間後に削除され、このセーブはそのうちの1つを指しています。登場人物たちは先に進みました。"
 
     old "Your other saves are unaffected."
-    new "あなたの他のセーブは影響されません。"
+    new "他のセーブデータには影響ありません。"
 
     old "What do you do?"
-    new "なにをしますか？"
+    new "どうしますか？"
 
     old "Return"
     new "戻る"
@@ -228,3 +231,48 @@ translate ja strings:
 
     old "Escape"
     new "Esc"
+
+    old "{#auto_page}A"
+    new "{#auto_page}自"
+
+    old "{#quick_page}Q"
+    new "{#quick_page}速"
+
+    old "Upload Sync"
+    new "同期をアップロード"
+
+    old "Download Sync"
+    new "同期をダウンロード"
+
+    old "Arrow Keys"
+    new "矢印キー"
+
+    old "Right Trigger\nA/Bottom Button"
+    new "右トリガー\nA/下ボタン"
+
+    old "Left Trigger\nLeft Shoulder"
+    new "左トリガー\n左ショルダー"
+
+    old "D-Pad, Sticks"
+    new "十字キー・スティック"
+
+    old "Start, Guide, B/Right Button"
+    new "Start・ガイド・B/右ボタン"
+
+    old "Y/Top Button"
+    new "Y/上ボタン"
+
+    old "Calibrate"
+    new "キャリブレーション"
+
+    old "Yes"
+    new "はい"
+
+    old "No"
+    new "いいえ"
+
+    old "Skipping"
+    new "スキップ中"
+
+    old "Menu"
+    new "メニュー"

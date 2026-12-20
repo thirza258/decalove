@@ -40,7 +40,7 @@ export function LandingPage({ onPlay }: LandingPageProps) {
           aria-label={t("landing.brand.label")}
           onClick={(event) => jumpToSection(event, "landing-top")}
         >
-          <span className="landing-brand-mark" aria-hidden="true">d</span>
+          <img className="landing-brand-mark" src="/favicon.png" alt="" width={32} height={32} />
           Decalove
         </a>
         <nav className="landing-nav" aria-label={t("landing.nav.label")}>
@@ -48,6 +48,7 @@ export function LandingPage({ onPlay }: LandingPageProps) {
           <a href="#/courses">{t("landing.nav.courses")}</a>
           <a href="#/studio">{t("landing.nav.studio")}</a>
           <a href="#/editor">{t("landing.nav.editor")}</a>
+          <a href="#/docs">{t("landing.nav.docs")}</a>
           <LanguagePicker className="landing-language" />
         </nav>
       </header>
@@ -155,6 +156,68 @@ export function LandingPage({ onPlay }: LandingPageProps) {
           <p className="landing-browser-note">{t("landing.browser.note")}</p>
         </section>
 
+        <section id="features" className="landing-details landing-container" aria-labelledby="features-title" tabIndex={-1}>
+          <div className="landing-section-heading">
+            <div>
+              <p className="landing-eyebrow">{t("landing.details.eyebrow")}</p>
+              <h2 id="features-title">{t("landing.details.title")}</h2>
+            </div>
+            <p>{t("landing.details.subtitle")}</p>
+          </div>
+
+          <div className="landing-detail-grid">
+            <article className="landing-detail-card">
+              <p className="landing-eyebrow">01 / {t("landing.path.game")}</p>
+              <h3>{t("landing.details.game.title")}</h3>
+              <p>{t("landing.details.game.desc")}</p>
+              <ul className="landing-path-features">
+                <li>{t("landing.details.game.point1")}</li>
+                <li>{t("landing.details.game.point2")}</li>
+                <li>{t("landing.details.game.point3")}</li>
+              </ul>
+            </article>
+
+            <article className="landing-detail-card">
+              <p className="landing-eyebrow">02 / {t("landing.path.learn.title")}</p>
+              <h3>{t("landing.details.courses.title")}</h3>
+              <p>{t("landing.details.courses.desc")}</p>
+              <ul className="landing-path-features">
+                <li>{t("landing.details.courses.point1")}</li>
+                <li>{t("landing.details.courses.point2")}</li>
+                <li>{t("landing.details.courses.point3")}</li>
+              </ul>
+            </article>
+
+            <article className="landing-detail-card">
+              <p className="landing-eyebrow">03 / {t("landing.path.write.title")}</p>
+              <h3>{t("landing.details.studio.title")}</h3>
+              <p>{t("landing.details.studio.desc")}</p>
+              <ul className="landing-path-features">
+                <li>{t("landing.details.studio.point1")}</li>
+                <li>{t("landing.details.studio.point2")}</li>
+                <li>{t("landing.details.studio.point3")}</li>
+              </ul>
+            </article>
+
+            <article className="landing-detail-card">
+              <p className="landing-eyebrow">04 / {t("landing.nav.editor")}</p>
+              <h3>{t("landing.details.editor.title")}</h3>
+              <p>{t("landing.details.editor.desc")}</p>
+              <ul className="landing-path-features">
+                <li>{t("landing.details.editor.point1")}</li>
+                <li>{t("landing.details.editor.point2")}</li>
+                <li>{t("landing.details.editor.point3")}</li>
+              </ul>
+            </article>
+          </div>
+
+          <div className="landing-details-footer">
+            <a className="landing-text-link" href="#/docs">
+              <WithArrow text={t("landing.button.docs")} />
+            </a>
+          </div>
+        </section>
+
         <section className="landing-guide landing-container" aria-labelledby="guide-title">
           <div className="landing-guide-intro">
             <p className="landing-eyebrow">{t("landing.guide.eyebrow")}</p>
@@ -162,7 +225,7 @@ export function LandingPage({ onPlay }: LandingPageProps) {
             <p><Inline text={t("landing.section.guide.intro")} /></p>
           </div>
           <div className="landing-questions">
-            {(["q1", "q2", "q3"] as const).map((question) => (
+            {(["q1", "q2", "q3", "q4", "q5", "q6"] as const).map((question) => (
               <details key={question}>
                 <summary>{t(`landing.questions.${question}`)}<span className="landing-detail-toggle" aria-hidden="true" /></summary>
                 <p>{t(`landing.questions.${question}.ans`)}</p>
@@ -182,6 +245,7 @@ export function LandingPage({ onPlay }: LandingPageProps) {
           <button type="button" onClick={onPlay}>{t("landing.nav.game")}</button>
           <a href="#/courses">{t("landing.footer.courses")}</a>
           <a href="#/studio">{t("landing.nav.studio")}</a>
+          <a href="#/docs">{t("landing.nav.docs")}</a>
           <a href="#/privacy">{t("landing.footer.privacy")}</a>
           <a href="#/terms">{t("landing.footer.terms")}</a>
         </nav>

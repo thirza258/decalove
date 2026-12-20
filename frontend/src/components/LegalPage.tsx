@@ -21,7 +21,7 @@ export function LegalPage({ initialTab = "privacy", onHome }: LegalPageProps) {
             onHome();
           }}
         >
-          <span className="landing-brand-mark" aria-hidden="true">d</span>
+          <img className="landing-brand-mark" src="/favicon.png" alt="" width={32} height={32} />
           Decalove
         </a>
         <nav className="landing-nav" aria-label="Main navigation">
@@ -29,6 +29,7 @@ export function LegalPage({ initialTab = "privacy", onHome }: LegalPageProps) {
           <a href="#/play">The game</a>
           <a href="#/courses">Courses</a>
           <a href="#/studio">Writing studio</a>
+          <a href="#/docs">Docs</a>
         </nav>
       </header>
 

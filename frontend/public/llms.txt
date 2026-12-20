@@ -1,11 +1,30 @@
 # Decalove
 
-> An AI-directed visual novel: the story is written for you as you play, with persistent characters, relationships and memories.
+> An AI-directed visual novel, 6-course creative writing curriculum, rich-text writing studio, and visual novel game editor.
+
+## Core Features
+- **Interactive Visual Novel (`/#/play`)**: Class 2-B story featuring Aiko, Ren, Mika, and Haruto with curated choices, free-text natural-language input, persistent relationships, emotions, episodic memories, and multiple endings (web AI failover + offline scripted narrator).
+- **Writing Courses (`/#/courses`)**: 6 courses and 18 practical lessons covering story structure, dialogue & subtext, thematic questions, novel planning, narration & pacing, and structural revision, plus a 50-line scene capstone workshop.
+- **Writing Studio (`/#/studio`)**: Dual Script and Novel formats, block editor, inline comments, character/story notes, storyboard view with illustration support, reviewable AI writing partner, and `.txt`/JSON import & export.
+- **Game Editor (`/#/editor`)**: Template-based visual novel creator with interactive scene graph, route validator, asset uploads, live preview, `.zip` export, published browser builds (`/#/game?build=<id>`), and MCP server support.
+- **Documentation (`https://decalove.nevatal.id/docs/`)**: Complete reference for all features, languages, self-hosting, and APIs.
+
+## Localized Entry Points
+- English: https://decalove.nevatal.id/
+- Español: https://decalove.nevatal.id/es/
+- हिन्दी: https://decalove.nevatal.id/hi/
+- Bahasa Indonesia: https://decalove.nevatal.id/id/
+- 日本語: https://decalove.nevatal.id/ja/
+- Русский: https://decalove.nevatal.id/ru/
+- 中文（简体）: https://decalove.nevatal.id/zh/
 
 ## Endpoints
 - Homepage: https://decalove.nevatal.id/
+- Documentation: https://decalove.nevatal.id/docs/
+- Sitemap: https://decalove.nevatal.id/sitemap.xml
 - API: https://decalove.nevatal.id/api/
 - API Catalog: https://decalove.nevatal.id/.well-known/api-catalog
 - Agent Card: https://decalove.nevatal.id/.well-known/agent-card.json
 - AI Catalog: https://decalove.nevatal.id/.well-known/ai-catalog.json
+- MCP Server Card: https://decalove.nevatal.id/.well-known/mcp/server-card.json
 - Authentication Guide: https://decalove.nevatal.id/auth.md

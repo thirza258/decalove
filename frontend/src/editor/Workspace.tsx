@@ -164,7 +164,7 @@ function Bench({ initialAction }: { initialAction: "play" | "build" | null }) {
   return (
     <WorkspaceContext.Provider value={ui}>
       <header className="ed-toolbar">
-        <a className="ed-brand" href="#/editor" title="All projects"><span aria-hidden="true">d</span><span className="sr-only">All projects</span></a>
+        <a className="ed-brand" href="#/editor" title="All projects"><img className="ed-brand-mark" src="/favicon.png" alt="" width={26} height={26} /><span className="sr-only">All projects</span></a>
         <input className="ed-title-input" aria-label="Project title" value={project.meta.title} maxLength={120}
           onChange={(e) => update((p) => ({ ...p, meta: { ...p.meta, title: e.target.value } }), "title")} />
         <span className={`ed-save${["offline", "conflict", "error"].includes(status) ? " problem" : ""}`} role="status">{saveText}</span>

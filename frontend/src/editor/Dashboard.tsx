@@ -105,7 +105,7 @@ export function Dashboard() {
     <div className="ed-dash">
       <div className="ed-dash-inner">
         <nav className="ed-dash-nav" aria-label="Editor navigation">
-          <a className="ed-brand" href="#/"><span aria-hidden="true">d</span>DecaLove Game Editor</a>
+          <a className="ed-brand" href="#/"><img className="ed-brand-mark" src="/favicon.png" alt="" width={26} height={26} />DecaLove Game Editor</a>
           <div className="ed-row">
             <a className="ed-button ghost" href="#/studio">Writing studio</a>
             <a className="ed-button ghost" href="#/play">Play the story</a>

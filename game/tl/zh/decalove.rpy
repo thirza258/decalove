@@ -31,6 +31,9 @@ translate zh strings:
     old "Quit"
     new "退出"
 
+    old "{#file_time}%A, %B %d %Y, %H:%M"
+    new "{#file_time}%Y年%m月%d日 %A %H:%M"
+
     old "empty slot"
     new "空"
 
@@ -47,7 +50,7 @@ translate zh strings:
     new "自动保存"
 
     old "Page {}"
-    new "页 {}"
+    new "第 {} 页"
 
     old "Back"
     new "回退"
@@ -71,10 +74,10 @@ translate zh strings:
     new "全屏"
 
     old "Unseen Text"
-    new "跳过未显示文本"
+    new "跳过未读文本"
 
     old "After Choices"
-    new "选项后"
+    new "选项后继续跳过"
 
     old "Transitions"
     new "过渡"
@@ -83,7 +86,7 @@ translate zh strings:
     new "文本速度"
 
     old "Auto-Forward Time"
-    new "自动播放时间"
+    new "自动推进间隔"
 
     old "Music Volume"
     new "音乐音量"
@@ -95,7 +98,7 @@ translate zh strings:
     new "语音音量"
 
     old "Mute All"
-    new "静音全部"
+    new "全部静音"
 
     old "Test"
     new "测试"
@@ -107,7 +110,7 @@ translate zh strings:
     new "版本 [config.version!t]\n"
 
     old "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
-    new "使用 Ren'Py [renpy.version_only] 制作\n\n[renpy.license!t]"
+    new "使用 {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only] 制作。\n\n[renpy.license!t]"
 
     old "Keyboard"
     new "键盘"
@@ -119,40 +122,40 @@ translate zh strings:
     new "手柄"
 
     old "Advances dialogue and activates the interface."
-    new "推进对话并激活界面"
+    new "推进对话并激活界面。"
 
     old "Advances dialogue without selecting choices."
-    new "无选择推进对话"
+    new "推进对话但不选择选项。"
 
     old "Navigate the interface."
-    new "界面导航"
+    new "在界面中导航。"
 
     old "Accesses the game menu."
-    new "打开菜单"
+    new "打开游戏菜单。"
 
     old "Skips dialogue while held down."
-    new "按住跳过对话"
+    new "按住时跳过对话。"
 
     old "Toggles dialogue skipping."
-    new "切换跳对话"
+    new "切换跳过对话。"
 
     old "Rolls back to earlier dialogue."
-    new "回到 Earlier 对话"
+    new "回退到之前的对话。"
 
     old "Rolls forward to later dialogue."
-    new "前进到 Later 对话"
+    new "前进到之后的对话。"
 
     old "Hides the user interface."
-    new "隐藏界面"
+    new "隐藏用户界面。"
 
     old "Takes a screenshot."
-    new "截图"
+    new "截图。"
 
     old "Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}."
-    new "语音输出切换"
+    new "切换辅助{a=https://www.renpy.org/l/voicing}语音朗读{/a}。"
 
     old "Opens the accessibility menu."
-    new "打开无障碍菜单"
+    new "打开无障碍菜单。"
 
     old "Left Click"
     new "左键点击"
@@ -164,28 +167,28 @@ translate zh strings:
     new "右键点击"
 
     old "Mouse Wheel Up"
-    new "鼠标滚轮上"
+    new "鼠标滚轮向上"
 
     old "Mouse Wheel Down"
-    new "鼠标滚轮下"
+    new "鼠标滚轮向下"
 
     old "Right Shoulder"
     new "右肩键"
 
     old "The story engine stopped responding while writing."
-    new "写作时故事引擎停止响应。"
+    new "生成文本时故事引擎停止响应。"
 
     old "No response from the server."
-    new "来自服务器无响应。"
+    new "服务器无响应。"
 
     old "Say something else..."
-    new "再说一些..."
+    new "再说点什么..."
 
     old "Cannot reach the Decalove story engine."
-    new "无法连接 Decalove 故事引擎"
+    new "无法连接到 Decalove 故事引擎。"
 
     old "Start it with: \ uvicorn app.main:app --reload --port 8000"
-    new "启动: uvicorn app.main:app --reload --port 8000"
+    new "请使用以下命令启动： \ uvicorn app.main:app --reload --port 8000"
 
     old "Back to the main menu"
     new "返回主菜单"
@@ -194,10 +197,10 @@ translate zh strings:
     new "此故事已关闭。"
 
     old "Stories that go uncontinued are cleared after a week, and this save points at one of them. The people in it have moved on."
-    new "未继续的故事将在一周后清除，此保存点指其中之一。其中的人们已经继续前行。"
+    new "未继续的故事会在一周后清除，此存档指向其中之一。其中的人物已经继续前行。"
 
     old "Your other saves are unaffected."
-    new "你的其他保存不受影响。"
+    new "你的其他存档不受影响。"
 
     old "What do you do?"
     new "你要做什么？"
@@ -206,10 +209,10 @@ translate zh strings:
     new "返回"
 
     old "Q.Save"
-    new "Q存档"
+    new "快存"
 
     old "Q.Load"
-    new "Q读档"
+    new "快读"
 
     old "Prefs"
     new "设置"
@@ -228,3 +231,48 @@ translate zh strings:
 
     old "Escape"
     new "Esc"
+
+    old "{#auto_page}A"
+    new "{#auto_page}自"
+
+    old "{#quick_page}Q"
+    new "{#quick_page}快"
+
+    old "Upload Sync"
+    new "上传同步"
+
+    old "Download Sync"
+    new "下载同步"
+
+    old "Arrow Keys"
+    new "方向键"
+
+    old "Right Trigger\nA/Bottom Button"
+    new "右扳机\nA/下键"
+
+    old "Left Trigger\nLeft Shoulder"
+    new "左扳机\n左肩键"
+
+    old "D-Pad, Sticks"
+    new "十字键、摇杆"
+
+    old "Start, Guide, B/Right Button"
+    new "Start、Guide、B/右键"
+
+    old "Y/Top Button"
+    new "Y/上键"
+
+    old "Calibrate"
+    new "校准"
+
+    old "Yes"
+    new "是"
+
+    old "No"
+    new "否"
+
+    old "Skipping"
+    new "正在跳过"
+
+    old "Menu"
+    new "菜单"

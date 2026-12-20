@@ -16,13 +16,16 @@ translate ru strings:
     new "Настройки"
 
     old "About"
-    new "О игре"
+    new "Об игре"
 
     old "Help"
     new "Помощь"
 
     old "Quit"
     new "Выход"
+
+    old "{#file_time}%A, %B %d %Y, %H:%M"
+    new "{#file_time}%A, %d %B %Y, %H:%M"
 
     old "empty slot"
     new "пусто"
@@ -58,7 +61,7 @@ translate ru strings:
     new "Полноэкранный режим"
 
     old "Unseen Text"
-    new "Невидимый текст"
+    new "Непрочитанный текст"
 
     old "After Choices"
     new "После выбора"
@@ -94,7 +97,7 @@ translate ru strings:
     new "Версия [config.version!t]\n"
 
     old "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
-    new "Сделано с помощью Ren'Py [renpy.version_only].\n\n[renpy.license!t]"
+    new "Сделано на {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
 
     old "Keyboard"
     new "Клавиатура"
@@ -103,43 +106,43 @@ translate ru strings:
     new "Мышь"
 
     old "Gamepad"
-    new "Игровой контроллер"
+    new "Геймпад"
 
     old "Advances dialogue and activates the interface."
-    new "Переход к следующему предложению и активация интерфейса"
+    new "Продвигает диалог и активирует интерфейс."
 
     old "Advances dialogue without selecting choices."
-    new "Переход без выбора"
+    new "Продвигает диалог без выбора вариантов."
 
     old "Navigate the interface."
-    new "Навигация по интерфейсу"
+    new "Навигация по интерфейсу."
 
     old "Accesses the game menu."
-    new "Открытие меню"
+    new "Открывает игровое меню."
 
     old "Skips dialogue while held down."
-    new "Пропуск диалога удерживая"
+    new "Пропускает диалог при удержании."
 
     old "Toggles dialogue skipping."
-    new "Переключение пропуска диалога"
+    new "Переключает пропуск диалога."
 
     old "Rolls back to earlier dialogue."
-    new "Откат к Earlier dialogue"
+    new "Откатывается к предыдущему диалогу."
 
     old "Rolls forward to later dialogue."
-    new "Вперед кLater dialogue"
+    new "Переходит к следующему диалогу."
 
     old "Hides the user interface."
-    new "Скрытие интерфейса"
+    new "Скрывает интерфейс."
 
     old "Takes a screenshot."
-    new "Сделать скриншот"
+    new "Делает скриншот."
 
     old "Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}."
-    new "Переключение голосового вывода"
+    new "Переключает {a=https://www.renpy.org/l/voicing}озвучивание интерфейса{/a}."
 
     old "Opens the accessibility menu."
-    new "Открытие меню доступности"
+    new "Открывает меню специальных возможностей."
 
     old "Left Click"
     new "Левый клик"
@@ -157,22 +160,22 @@ translate ru strings:
     new "Колесо вниз"
 
     old "Right Shoulder"
-    new "Правое плечо"
+    new "Правый бампер"
 
     old "The story engine stopped responding while writing."
-    new "История перестала отвечать во время написания."
+    new "Движок историй перестал отвечать во время написания."
 
     old "No response from the server."
     new "Нет ответа от сервера."
 
     old "Say something else..."
-    new "Скажи что-то ещё..."
+    new "Скажите что-нибудь ещё..."
 
     old "Cannot reach the Decalove story engine."
-    new "Невозможно подключиться к story engine Decalove"
+    new "Не удаётся подключиться к движку историй Decalove."
 
     old "Start it with: \ uvicorn app.main:app --reload --port 8000"
-    new "Запустить: uvicorn app.main:app --reload --port 8000"
+    new "Запустите его командой: \ uvicorn app.main:app --reload --port 8000"
 
     old "Back to the main menu"
     new "Назад в главное меню"
@@ -181,28 +184,28 @@ translate ru strings:
     new "Эта история закрыта."
 
     old "Stories that go uncontinued are cleared after a week, and this save points at one of them. The people in it have moved on."
-    new "Истории, которые не продолжаются, очищаются через неделю, и эта сохранение указывает на одну из них. Люди в ней перешли дальше."
+    new "Незавершённые истории удаляются через неделю, и это сохранение указывает на одну из них. Её герои пошли дальше."
 
     old "Your other saves are unaffected."
-    new "Ваши другие сохранения unaffected."
+    new "Ваши остальные сохранения не затронуты."
 
     old "What do you do?"
-    new "Что ты делаешь?"
+    new "Что вы делаете?"
 
     old "Return"
     new "Вернуться"
 
     old "Q.Save"
-    new "Сб. сохр."
+    new "Б. Сохр."
 
     old "Q.Load"
-    new "Q.Загрузка"
+    new "Б. Загр."
 
     old "Prefs"
     new "Настр."
 
     old "End Replay"
-    new "Конец реплея"
+    new "Конец повтора"
 
     old "Main Menu"
     new "Главное меню"
@@ -215,3 +218,48 @@ translate ru strings:
 
     old "Escape"
     new "Esc"
+
+    old "{#auto_page}A"
+    new "{#auto_page}А"
+
+    old "{#quick_page}Q"
+    new "{#quick_page}Б"
+
+    old "Upload Sync"
+    new "Выгрузить синхронизацию"
+
+    old "Download Sync"
+    new "Загрузить синхронизацию"
+
+    old "Arrow Keys"
+    new "Клавиши со стрелками"
+
+    old "Right Trigger\nA/Bottom Button"
+    new "Правый триггер\nКнопка A / нижняя"
+
+    old "Left Trigger\nLeft Shoulder"
+    new "Левый триггер\nЛевый бампер"
+
+    old "D-Pad, Sticks"
+    new "Крестовина, стики"
+
+    old "Start, Guide, B/Right Button"
+    new "Start, Guide, Кнопка B / правая"
+
+    old "Y/Top Button"
+    new "Кнопка Y / верхняя"
+
+    old "Calibrate"
+    new "Калибровка"
+
+    old "Yes"
+    new "Да"
+
+    old "No"
+    new "Нет"
+
+    old "Skipping"
+    new "Пропуск"
+
+    old "Menu"
+    new "Меню"

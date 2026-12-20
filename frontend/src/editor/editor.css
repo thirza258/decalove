@@ -103,7 +103,7 @@
 .ed-dash-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px 64px; }
 .ed-dash-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--ed-line); }
 .ed-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; color: var(--ed-ink) !important; text-decoration: none; letter-spacing: -.3px; white-space: nowrap; }
-.ed-brand > span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ed-accent); color: var(--ed-accent-ink); font: italic 20px/1 Georgia, serif; padding-bottom: 3px; }
+.ed-brand > .ed-brand-mark { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; display: block; flex-shrink: 0; }
 .ed-dash-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; padding: 42px 0 28px; }
 .ed-dash-hero h1 { font: 400 clamp(30px, 4vw, 46px)/1.1 Georgia, "Times New Roman", serif; letter-spacing: -1px; }
 .ed-dash-hero h1 em { color: var(--ed-accent); }
